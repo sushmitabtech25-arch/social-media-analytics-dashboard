@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Log in{% endblock %}
+{% block content %}
+<div class="auth-shell card">
+    <div class="eyebrow">Welcome back</div>
+    <h1>Log in</h1>
+    <form method="POST">
+        {{ form.hidden_tag() }}
+        <div class="field">
+            {{ form.email.label }}
+            {{ form.email(placeholder="you@example.com") }}
+            {% for e in form.email.errors %}<div class="form-errors">{{ e }}</div>{% endfor %}
+        </div>
+        <div class="field">
+            {{ form.password.label }}
+            {{ form.password() }}
+            {% for e in form.password.errors %}<div class="form-errors">{{ e }}</div>{% endfor %}
+        </div>
+        {{ form.submit(class="btn") }}
+    </form>
+    <p style="margin-top:16px; font-size:0.9rem;">
+        No account yet? <a href="{{ url_for('auth.register') }}">Register here</a>.
+    </p>
+</div>
+{% endblock %}

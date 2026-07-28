@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Upload CSV{% endblock %}
+{% block content %}
+<div class="eyebrow">{{ account.platform }} · {{ account.account_name }}</div>
+<h1>Upload metrics CSV</h1>
+<p class="subtitle"><a href="{{ url_for('dashboard.account_detail', account_id=account.id) }}">&larr; Back to account</a></p>
+
+<div class="card" style="max-width: 520px;">
+    <form method="POST" enctype="multipart/form-data">
+        {{ form.hidden_tag() }}
+        <div class="field">
+            {{ form.csv_file.label }}
+            {{ form.csv_file() }}
+            {% for e in form.csv_file.errors %}<div class="form-errors">{{ e }}</div>{% endfor %}
+        </div>
+        {{ form.submit(class="btn") }}
+    </form>
+
+    <div class="csv-hint">Expected columns (header row, case-insensitive):
+date, followers, likes, comments, shares, impressions, posts_count
+
+Only "date" is required — anything else missing defaults to 0.
+One row per day. Re-uploading a date that already exists updates it.</div>
+</div>
+{% endblock %}

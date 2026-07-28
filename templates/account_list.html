@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+{% block title %}Your Accounts{% endblock %}
+{% block content %}
+<div class="eyebrow">Overview</div>
+<h1>Tracked accounts</h1>
+<p class="subtitle">Every account you're monitoring, at a glance.</p>
+
+<div class="chart-grid">
+    <div>
+        {% if summaries %}
+            {% for s in summaries %}
+            <div class="account-row">
+                <div>
+                    <span class="account-platform">{{ s.account.platform }}</span>
+                    <span class="account-name">{{ s.account.account_name }}</span><br>
+                    <span class="account-meta">
+                        {% if s.latest %}
+                            {{ s.latest.followers }} followers as of {{ s.latest.date }}
+                        {% else %}
+                            No data uploaded yet
+                        {% endif %}
+                    </span>
+                </div>
+                <div class="row-actions">
+                    <a href="{{ url_for('dashboard.account_detail', account_id=s.account.id) }}" class="btn btn-ghost">View</a>
+                    <a href="{{ url_for('upload.upload_csv', account_id=s.account.id) }}" class="btn">Upload CSV</a>
+                    <form method="POST" action="{{ url_for('dashboard.delete_account', account_id=s.account.id) }}" onsubmit="return confirm('Delete this account and all its data?');">
+                        <button type="submit" class="btn btn-danger">Delete</button>
+                    </form>
+                </div>
+            </div>
+            {% endfor %}
+        {% else %}
+            <div class="empty-state">
+                <p>No accounts yet. Add your first one to start tracking metrics.</p>
+            </div>
+        {% endif %}
+    </div>
+
+    <div class="chart-card">
+        <div class="eyebrow">Add account</div>
+        <form method="POST" action="{{ url_for('dashboard.add_account') }}">
+            {{ form.hidden_tag() }}
+            <div class="field">
+                {{ form.platform.label }}
+                {{ form.platform() }}
+            </div>
+            <div class="field">
+                {{ form.account_name.label }}
+                {{ form.account_name(placeholder="@yourhandle") }}
+            </div>
+            {{ form.submit(class="btn") }}
+        </form>
+    </div>
+</div>
+
+{% if summaries %}
+<div class="chart-card">
+    <div class="eyebrow">Followers by platform</div>
+    <canvas id="platformChart" height="90"></canvas>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<script>
+{% if summaries %}
+fetch("{{ url_for('dashboard.overview_json') }}")
+  .then(r => r.json())
+  .then(data => {
+    new Chart(document.getElementById('platformChart'), {
+      type: 'bar',
+      data: {
+        labels: data.labels,
+        datasets: [{
+          label: 'Followers',
+          data: data.values,
+          backgroundColor: '#C7811F'
+        }]
+      },
+      options: {
+        responsive: true,
+        plugins: { legend: { display: false } },
+        scales: { y: { beginAtZero: true } }
+      }
+    });
+  });
+{% endif %}
+</script>
+{% endblock %}

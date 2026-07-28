@@ -1,0 +1,114 @@
+{% extends "base.html" %}
+{% block title %}{{ account.account_name }}{% endblock %}
+{% block content %}
+<div class="eyebrow">{{ account.platform }}</div>
+<h1>{{ account.account_name }}</h1>
+<p class="subtitle">
+    <a href="{{ url_for('dashboard.account_list') }}">&larr; All accounts</a>
+    &nbsp;·&nbsp;
+    <a href="{{ url_for('upload.upload_csv', account_id=account.id) }}">Upload new CSV</a>
+</p>
+
+{% if has_data %}
+<div class="stat-grid">
+    <div class="stat-cell">
+        <div class="stat-label">Followers (latest)</div>
+        <div class="stat-value accent">{{ stats.latest_followers }}</div>
+    </div>
+    <div class="stat-cell">
+        <div class="stat-label">Avg. engagement rate</div>
+        <div class="stat-value">{{ stats.avg_engagement }}%</div>
+    </div>
+    <div class="stat-cell">
+        <div class="stat-label">Total posts</div>
+        <div class="stat-value">{{ stats.total_posts }}</div>
+    </div>
+    <div class="stat-cell">
+        <div class="stat-label">Total impressions</div>
+        <div class="stat-value">{{ stats.total_impressions }}</div>
+    </div>
+    <div class="stat-cell">
+        <div class="stat-label">Days tracked</div>
+        <div class="stat-value">{{ stats.days_tracked }}</div>
+    </div>
+</div>
+
+<div class="chart-card">
+    <div class="eyebrow">Followers over time</div>
+    <canvas id="followersChart" height="80"></canvas>
+</div>
+
+<div class="chart-grid">
+    <div class="chart-card">
+        <div class="eyebrow">Engagement breakdown</div>
+        <canvas id="engagementChart" height="100"></canvas>
+    </div>
+    <div class="chart-card">
+        <div class="eyebrow">Engagement rate %</div>
+        <canvas id="rateChart" height="100"></canvas>
+    </div>
+</div>
+
+{% else %}
+<div class="empty-state">
+    <p>No metrics yet for this account.</p>
+    <a href="{{ url_for('upload.upload_csv', account_id=account.id) }}" class="btn" style="margin-top:12px; display:inline-block;">Upload your first CSV</a>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+{% if has_data %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<script>
+fetch("{{ url_for('dashboard.account_data_json', account_id=account.id) }}")
+  .then(r => r.json())
+  .then(d => {
+    new Chart(document.getElementById('followersChart'), {
+      type: 'line',
+      data: {
+        labels: d.labels,
+        datasets: [{
+          label: 'Followers',
+          data: d.followers,
+          borderColor: '#C7811F',
+          backgroundColor: 'rgba(199,129,31,0.12)',
+          fill: true,
+          tension: 0.25
+        }]
+      },
+      options: { responsive: true, plugins: { legend: { display: false } } }
+    });
+
+    new Chart(document.getElementById('engagementChart'), {
+      type: 'bar',
+      data: {
+        labels: d.labels,
+        datasets: [
+          { label: 'Likes', data: d.likes, backgroundColor: '#3D6B4E' },
+          { label: 'Comments', data: d.comments, backgroundColor: '#3A5A78' },
+          { label: 'Shares', data: d.shares, backgroundColor: '#C7811F' }
+        ]
+      },
+      options: { responsive: true, scales: { x: { stacked: true }, y: { stacked: true } } }
+    });
+
+    new Chart(document.getElementById('rateChart'), {
+      type: 'line',
+      data: {
+        labels: d.labels,
+        datasets: [{
+          label: 'Engagement rate %',
+          data: d.engagement_rate,
+          borderColor: '#A6402F',
+          backgroundColor: 'rgba(166,64,47,0.12)',
+          fill: true,
+          tension: 0.25
+        }]
+      },
+      options: { responsive: true, plugins: { legend: { display: false } } }
+    });
+  });
+</script>
+{% endif %}
+{% endblock %}
